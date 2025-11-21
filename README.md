@@ -166,7 +166,106 @@
       </p>
       <div class="contract">
         Endereço do contrato (CPAY):<br />
-        <strong>[INSIRA AQUI O ENDEREÇO DO CONTRATO NA TRON MAINNET]</strong>
+        <strong>[// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+
+contract CifraPay {
+    // Informações básicas do token
+    string public name = "CifraPay";
+    string public symbol = "CPAY";
+    uint8 public decimals = 6;
+
+    // Total de tokens em circulação
+    uint256 public totalSupply;
+
+    // Dono do contrato (pode mintar e transferir ownership)
+    address public owner;
+
+    // Quantidade fixa de mint: 100.000.000 * 10^decimais
+    uint256 public constant MINT_AMOUNT = 100_000_000 * (10 ** 6);
+
+    // Saldos
+    mapping(address => uint256) public balanceOf;
+
+    // Permissões (allowance)
+    mapping(address => mapping(address => uint256)) public allowance;
+
+    // Eventos padrão TRC20/ERC20
+    event Transfer(address indexed from, address indexed to, uint256 value);
+    event Approval(address indexed owner, address indexed spender, uint256 value);
+    event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
+
+    modifier onlyOwner() {
+        require(msg.sender == owner, "Not owner");
+        _;
+    }
+
+    constructor() {
+        owner = msg.sender;
+        emit OwnershipTransferred(address(0), owner);
+    }
+
+    // Transferência simples
+    function transfer(address _to, uint256 _value) external returns (bool) {
+        _transfer(msg.sender, _to, _value);
+        return true;
+    }
+
+    // Aprovar gasto por terceiros
+    function approve(address _spender, uint256 _value) external returns (bool) {
+        allowance[msg.sender][_spender] = _value;
+        emit Approval(msg.sender, _spender, _value);
+        return true;
+    }
+
+    // Transferência usando allowance
+    function transferFrom(address _from, address _to, uint256 _value) external returns (bool) {
+        uint256 currentAllowance = allowance[_from][msg.sender];
+        require(currentAllowance >= _value, "Allowance exceeded");
+
+        allowance[_from][msg.sender] = currentAllowance - _value;
+        _transfer(_from, _to, _value);
+        return true;
+    }
+
+    // Função interna de transferência
+    function _transfer(address _from, address _to, uint256 _value) internal {
+        require(_to != address(0), "Invalid address");
+        require(balanceOf[_from] >= _value, "Insufficient balance");
+
+        balanceOf[_from] -= _value;
+        balanceOf[_to] += _value;
+
+        emit Transfer(_from, _to, _value);
+    }
+
+    // 🔹 Mint fixo de 100.000.000 CPAY por chamada
+    // Somente o owner pode chamar
+    function mint100M(address _to) external onlyOwner returns (bool) {
+        require(_to != address(0), "Invalid address");
+
+        uint256 amount = MINT_AMOUNT;
+
+        totalSupply += amount;
+        balanceOf[_to] += amount;
+
+        emit Transfer(address(0), _to, amount);
+        return true;
+    }
+
+    // Transferir propriedade do contrato
+    function transferOwnership(address newOwner) external onlyOwner {
+        require(newOwner != address(0), "Invalid owner");
+        emit OwnershipTransferred(owner, newOwner);
+        owner = newOwner;
+    }
+
+    // Renunciar propriedade (cuidado: depois disso ninguém poderá mintar)
+    function renounceOwnership() external onlyOwner {
+        emit OwnershipTransferred(owner, address(0));
+        owner = address(0);
+    }
+}]</strong>
       </div>
     </section>
 
